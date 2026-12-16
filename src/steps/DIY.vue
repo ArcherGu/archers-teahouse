@@ -1,118 +1,127 @@
 <script setup lang="ts">
-import { toRefs } from 'vue'
+import Check from '~icons/tabler/check'
+import Plus from '~icons/tabler/plus'
 import { DIY_ITEMS } from '@/config'
 import { changeStep, diyItems, makeStep, teaProps } from '@/store'
 import type { CupSize, DiyItems } from '@/types'
 
-const cupSizeArr: CupSize[] = ['S', 'M', 'L']
+const sizes: CupSize[] = ['S', 'M', 'L']
 
-const changeCupSize = (size: CupSize) => {
-  teaProps.cupSize = size
+function toggle(item: DiyItems) {
+  const index = diyItems.indexOf(item)
+  if (index === -1) diyItems.push(item)
+  else diyItems.splice(index, 1)
 }
-
-const changeDitItems = (item: DiyItems) => {
-  const index = diyItems.findIndex(e => e === item)
-  if (index > -1)
-    diyItems.splice(index, 1)
-
-  else
-    diyItems.push(item)
-}
-
-const { cupSize } = toRefs(teaProps)
 </script>
 
 <template>
-  <transition name="slide-x">
-    <div v-if="makeStep === 'DIY'" class="diy-items-selector">
-      <div
+  <Transition name="slide">
+    <div v-if="makeStep === 'DIY'" class="options" role="group" aria-label="小料">
+      <button
         v-for="item in DIY_ITEMS"
         :key="item.type"
-        class="diy-items"
-        :class="{ active: diyItems.some(e => e === item.type) }"
-        :style="`background: ${item.bgColor}`"
-        @click="changeDitItems(item.type)"
+        :aria-label="item.name"
+        :aria-pressed="diyItems.includes(item.type)"
+        :title="item.name"
+        :style="{ '--tint': item.bgColor }"
+        @click="toggle(item.type)"
       >
-        <i-fa-solid-plus class="mr-1 text-light-500 text-sm" />
-        <component :is="item.icon" class="icon" />
-      </div>
+        <span>
+          <Check v-if="diyItems.includes(item.type)" /><Plus v-else />
+          <component :is="item.icon" />
+        </span>
+      </button>
     </div>
-  </transition>
-
-  <transition name="slide-x">
-    <div v-if="makeStep === 'DIY'" class="cup-size-selector">
-      <div
-        v-for="size in cupSizeArr"
+  </Transition>
+  <Transition name="slide">
+    <div v-if="makeStep === 'DIY'" class="options right" role="group" aria-label="杯型">
+      <button
+        v-for="size in sizes"
         :key="size"
-        class="cup-size-item"
-        :class="{ active: cupSize === size }"
-        @click="changeCupSize(size)"
+        :aria-pressed="teaProps.cupSize === size"
+        @click="teaProps.cupSize = size"
       >
         {{ size }}
-      </div>
+      </button>
     </div>
-  </transition>
-
-  <transition name="slide-y">
-    <button v-if="makeStep === 'DIY'" class="enjoy-btn" @click="changeStep('ENJOY')">
-      享用
-      <i-noto-v1-two-hearts class="absolute top-2 right-2 text-20px" />
+  </Transition>
+  <Transition name="rise">
+    <button v-if="makeStep === 'DIY'" class="action enjoy-btn" @click="changeStep('ENJOY')">
+      享用 <span aria-hidden="true">💕</span>
     </button>
-  </transition>
+  </Transition>
 </template>
 
-<style lang="less">
-.diy-items-selector {
-    @apply absolute z-50;
-    top: calc(50% - 110px + var(--header-height) / 2);
-    left: 10px;
-    --slide-x-distance: translateX(-100vw);
-    .diy-items {
-        @apply py-2px px-4px h-30px rounded-5px mb-10px  flex items-center justify-center cursor-pointer opacity-30;
-        transition: all 0.5s ease;
-
-        .icon {
-            @apply h-20px w-20px;
-        }
-
-        &:last-child {
-            @apply mb-0;
-        }
-
-        &.active {
-            @apply border-gray-400 opacity-100;
-        }
-    }
+<style>
+.options {
+  position: absolute;
+  top: calc(50% - var(--dock) / 2);
+  translate: 0 -50%;
+  left: 10px;
+  display: grid;
+  gap: clamp(0px, 1cqh, 8px);
 }
-
-.cup-size-selector {
-    @apply absolute z-50;
-    top: calc(50% - 100px + var(--header-height) / 2);
-    right: 10px;
-    --slide-x-distance: translateX(100vw);
-    .cup-size-item {
-        @apply w-40px h-40px rounded-full border-3 mb-10px border-gray-400 flex items-center justify-center text-xl text-gray-400 cursor-pointer;
-        transition: all 1s ease;
-
-        &:last-child {
-            @apply mb-0;
-        }
-
-        &.active {
-            @apply border-gray-700 text-gray-700;
-        }
-    }
+.options button {
+  width: 52px;
+  height: 44px;
 }
-
-.enjoy-btn {
-    @apply w-120px rounded-xl bg-violet-300 h-15 text-white font-bold shadow-xl <md:h-12 absolute z-50;
-    left: calc(50% - 60px);
-    bottom: 5vh;
-    transition: all 0.5s ease;
-    --slide-y-distance: translateY(20vh);
-
-    &:hover {
-        @apply bg-violet-400;
-    }
+.options span {
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 8px;
+  color: #576474;
+  background: color-mix(in srgb, var(--tint) 17%, white);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.options [aria-pressed='true'] span {
+  background: var(--tint);
+  color: white;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--tint) 30%, transparent);
+}
+.options .icon {
+  width: 22px;
+  height: 22px;
+}
+.options.right {
+  gap: 10px;
+}
+.options.right button {
+  width: 44px;
+  border: 2.5px solid #a1a9b4;
+  color: #717d8d;
+  font-size: 19px;
+  border-radius: 50%;
+}
+.options.right [aria-pressed='true'] {
+  border-color: currentColor;
+  color: #374151;
+  background: #ffffff55;
+}
+.action.enjoy-btn {
+  background: #a78bfa;
+}
+.enjoy-btn span {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 18px;
+}
+@container (height < 340px) {
+  .options {
+    top: 50%;
+    gap: 0;
+  }
+  .options button {
+    height: 38px;
+  }
+  .options.right {
+    gap: 4px;
+  }
 }
 </style>

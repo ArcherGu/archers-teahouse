@@ -1,4 +1,4 @@
-import type { BaseTeaItem, BaseTeaProps, CupSize, DiyItemParams, LeafType, TeaType } from '@/types'
+import type { BaseTeaItem, BaseTeaProps, CupSize, DiyItemParams, TeaType } from '@/types'
 import IIconParkOutlineMilk from '~icons/icon-park-outline/milk'
 import ITablerCup from '~icons/tabler/cup'
 import ITablerCoffee from '~icons/tabler/coffee'
@@ -17,32 +17,12 @@ export const CUP_HEIGHT: { [key in CupSize]: number } = {
 }
 
 export const BASE_TEA: { [key in TeaType]: BaseTeaProps } = {
-  'milk': {
-    color: 'rgb(255 255 255 / 80%)',
-  },
-  'red': {
-    color: 'rgb(177 9 9 / 50%)',
-    linearColor: 'rgb(177 9 9 / 60%)',
-    leaf: 'red',
-  },
-  'green': {
-    color: 'rgb(118 193 29 / 50%)',
-    linearColor: 'rgb(29 86 2 / 50%)',
-    leaf: 'green',
-  },
-  'milk tea': {
-    color: 'rgb(249 205 158 / 50%)',
-    linearColor: 'rgb(249 205 158 / 60%)',
-  },
-  'coffee': {
-    color: 'rgb(96 39 2 / 70%)',
-    linearColor: 'rgb(106 45 5 / 80%)',
-  },
-  'soda': {
-    color: 'rgb(255 255 159 / 30%)',
-    linearColor: 'rgb(54 135 70 / 30%)',
-    bubble: true,
-  },
+  milk: { color: '#fffffe', linearColor: '#f4ece0' },
+  red: { color: '#e99062', linearColor: '#a33323', leaf: 'red' },
+  green: { color: '#cae988', linearColor: '#6da258', leaf: 'green' },
+  'milk tea': { color: '#ffdfb7', linearColor: '#e5ad7c' },
+  coffee: { color: '#ae724a', linearColor: '#623521' },
+  soda: { color: '#ffffb8', linearColor: '#87dbbb', bubble: true },
 }
 
 export const BASE_TEA_ITEMS: BaseTeaItem[] = [
@@ -106,29 +86,12 @@ export const DIY_ITEMS: DiyItemParams[] = [
   },
 ]
 
-export const ICE_CUBE_SIZE: { [key in CupSize]: string } = {
-  S: '48px',
-  M: '60px',
-  L: '60px',
-}
-
-export const LEMON_SCALE: { [key in CupSize]: string } = {
-  S: '0.7',
-  M: '0.9',
-  L: '1',
-}
-
-export const ENJOY_BG_COLOR: string[] = [
-  '#fecdd3',
-  '#fde68a',
-  '#bbf7d0',
-  '#a5f3fc',
-  '#edeade',
-  '#e9d5ff',
-  '#e4e4e7',
+export const ENJOY_BG_COLOR = [
+  { name: '樱花粉', color: '#fecdd3' },
+  { name: '柠檬黄', color: '#fde68a' },
+  { name: '薄荷绿', color: '#bbf7d0' },
+  { name: '晴空蓝', color: '#a5f3fc' },
+  { name: '燕麦白', color: '#edeade' },
+  { name: '丁香紫', color: '#e9d5ff' },
+  { name: '浅灰', color: '#e4e4e7' },
 ]
-
-export const LEAF_COLOR: { [key in LeafType]: [number, number] } = {
-  green: [0x136855, 0x2D9174],
-  red: [0x992B3A, 0x622B36],
-}
