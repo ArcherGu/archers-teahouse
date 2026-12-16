@@ -1,5 +1,4 @@
-import './style/index.less'
-import 'virtual:windi.css'
+import './style/index.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 

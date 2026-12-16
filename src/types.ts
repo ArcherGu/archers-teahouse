@@ -1,4 +1,4 @@
-import type { Component, FunctionalComponent } from 'vue'
+import type { Component } from 'vue'
 
 export type CupSize = 'S' | 'M' | 'L'
 
@@ -17,16 +17,15 @@ export interface TeaProps {
 
 export interface BaseTeaProps {
   color: string
-  linearColor?: string
+  linearColor: string
   bubble?: boolean
   leaf?: LeafType
-  leafColor?: string
 }
 
 export interface BaseTeaItem {
   name: string
   type: TeaType
-  icon: FunctionalComponent
+  icon: Component
 }
 
 export interface DiyItemParams {

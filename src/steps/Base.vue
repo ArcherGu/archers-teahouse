@@ -1,92 +1,84 @@
 <script setup lang="ts">
-import { computed, toRefs } from 'vue'
+import { computed } from 'vue'
 import { changeStep, makeStep, teaProps } from '@/store'
 import { BASE_TEA_ITEMS } from '@/config'
-import type { TeaType } from '@/types'
 
-const triggerTeaType = (type: TeaType) => {
-  teaProps.teaType = type
-}
-const { teaType } = toRefs(teaProps)
-const activeIndex = computed(() => BASE_TEA_ITEMS.findIndex(e => e.type === teaProps.teaType))
+const activeIndex = computed(() =>
+  BASE_TEA_ITEMS.findIndex((item) => item.type === teaProps.teaType),
+)
 </script>
 
 <template>
-  <transition name="slide-x">
-    <div v-if="makeStep === 'BASE'" class="tea-type-selector">
-      <div class="tea-type-selector-wrapper">
-        <div
+  <Transition name="slide">
+    <nav v-if="makeStep === 'BASE'" class="tea-type-selector" aria-label="茶底">
+      <div :style="{ '--index': activeIndex }">
+        <button
           v-for="item in BASE_TEA_ITEMS"
           :key="item.type"
-          class="tea-type-item cursor-pointer"
-          :class="{ active: teaType === item.type }"
-          @click="triggerTeaType(item.type)"
+          :aria-pressed="teaProps.teaType === item.type"
+          @click="teaProps.teaType = item.type"
         >
-          <div>
-            <div class="flex-center">
-              <component :is="item.icon" class="text-3xl <md:text-2xl" />
-            </div>
-            <div class="flex-center mt-2">
-              {{ item.name }}
-            </div>
-          </div>
-        </div>
+          <component :is="item.icon" />
+          {{ item.name }}
+        </button>
       </div>
-    </div>
-  </transition>
-
-  <transition name="slide-y">
-    <button v-if="makeStep === 'BASE'" class="diy-btn" @click="changeStep('DIY')">
+    </nav>
+  </Transition>
+  <Transition name="rise">
+    <button v-if="makeStep === 'BASE'" class="action diy-btn" @click="changeStep('DIY')">
       开始定制
     </button>
-  </transition>
+  </Transition>
 </template>
 
-<style lang="less">
+<style>
 .tea-type-selector {
-    @apply bg-gray-100 absolute left-0 flex items-center justify-center z-50;
-    top: var(--header-height);
-    height: calc(100% - var(--header-height));
-    width: var(--selector-item-height);
-    --slide-x-distance: translateX(-100px);
-
-    .tea-type-selector-wrapper {
-        @apply py-20px px-10px relative overflow-y-auto;
-
-        max-height: 100%;
-        .tea-type-item {
-            @apply flex items-center justify-center text-gray-400 relative;
-            height: var(--selector-item-height);
-            width: var(--selector-item-width);
-            transition: all 0.2s ease;
-
-            &.active {
-                @apply text-gray-700;
-            }
-        }
-
-        &::before {
-            content: "";
-            position: absolute;
-            height: var(--selector-item-height);
-            width: var(--selector-item-width);
-            @apply bg-white rounded-lg shadow-lg;
-
-            top: calc(var(--selector-item-height) * v-bind(activeIndex) + 20px);
-            transition: all 0.2s ease;
-        }
-    }
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  width: var(--rail);
+  padding: 8px 9px max(8px, var(--bottom));
+  background: #f4f5f7;
+  scrollbar-width: none;
+  --cell: clamp(54px, 14.8cqh, 84px);
 }
-
+.tea-type-selector > div {
+  position: relative;
+  margin-block: auto;
+}
+.tea-type-selector > div::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: var(--cell);
+  transform: translateY(calc(var(--index) * 100%));
+  background: white;
+  border-radius: 11px;
+  box-shadow:
+    0 5px 14px #21334516,
+    0 1px 4px #2133450a;
+  transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.tea-type-selector button {
+  position: relative;
+  width: 100%;
+  height: var(--cell);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 1cqh, 7px);
+  color: #818a98;
+  font-size: 15px;
+}
+.tea-type-selector svg {
+  font-size: clamp(20px, 4.5cqh, 26px);
+}
+.tea-type-selector button[aria-pressed='true'] {
+  color: #364254;
+  font-weight: 600;
+}
 .diy-btn {
-    @apply w-120px rounded-xl bg-cyan-500 h-15 text-white font-bold shadow-xl <md:h-12 absolute z-50;
-    left: calc(50% - 60px + var(--selector-item-height) / 2);
-    bottom: 5vh;
-    transition: all 0.5s ease;
-    --slide-y-distance: translateY(20vh);
-
-    &:hover {
-        @apply bg-cyan-600;
-    }
+  margin-left: calc(var(--rail) / 2);
 }
 </style>
